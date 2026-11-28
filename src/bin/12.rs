@@ -11,7 +11,7 @@ pub struct Registers {
 }
 
 #[derive(Debug, Clone)]
-enum Instruction {
+pub enum Instruction {
     CopyValue { val: i32, dest: String },
     CopyRegister { register: String, dest: String },
     Increment(String),
@@ -124,12 +124,15 @@ pub fn part_one(input: &str) -> Option<u64> {
     let mut registers = Registers::default();
     let instrs = parse_input(input);
     registers.process(instrs);
-    dbg!(&registers);
     Some(registers.a as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let mut registers = Registers::default();
+    registers.c = 1;
+    let instrs = parse_input(input);
+    registers.process(instrs);
+    Some(registers.a as u64)
 }
 
 #[cfg(test)]
