@@ -1,6 +1,9 @@
 use std::fmt::{Display, Write};
 
-use petgraph::{algo::astar, graphmap::UnGraphMap};
+use petgraph::{
+    algo::{astar, dijkstra},
+    graphmap::UnGraphMap,
+};
 
 advent_of_code::solution!(13);
 
@@ -97,6 +100,21 @@ pub fn shortest_path(fav: usize, start: (usize, usize), goal: (usize, usize)) ->
     .map(|result| result.0 as u64)
 }
 
+pub fn reachable_within(fav: usize, start: (usize, usize), steps: usize) -> Option<u64> {
+    let margin = 20; // maze is unbounded, technically...
+
+    let maze = build_maze(fav, steps + margin, steps + margin, is_open_or_wall);
+
+    let graph = maze.to_graph();
+
+    Some(
+        dijkstra(&graph, start, None, |_| 1)
+            .values()
+            .filter(|dist| **dist <= steps)
+            .count() as u64,
+    )
+}
+
 pub fn part_one(_input: &str) -> Option<u64> {
     let fav = 1352;
     let start = (1, 1);
@@ -105,7 +123,7 @@ pub fn part_one(_input: &str) -> Option<u64> {
 }
 
 pub fn part_two(_input: &str) -> Option<u64> {
-    None
+    reachable_within(1352, (1, 1), 50)
 }
 
 #[cfg(test)]
